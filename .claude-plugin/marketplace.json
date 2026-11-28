@@ -1,0 +1,13 @@
+{
+  "name": "traceforge-offline-journey",
+  "owner": {
+    "name": "TraceForge Lab"
+  },
+  "description": "Replay a web journey that loses and recovers the network, and check drafts, queues, and server state at every step.",
+  "plugins": [
+    {
+      "name": "offline-journey",
+      "source": "./plugins/offline-journey"
+    }
+  ]
+}

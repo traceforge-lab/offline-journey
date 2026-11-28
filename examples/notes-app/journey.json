@@ -1,0 +1,119 @@
+{
+  "name": "Offline draft syncs exactly once",
+  "server": {
+    "command": [
+      "node",
+      "server.mjs"
+    ],
+    "readyURL": "http://127.0.0.1:{port}/api/notes"
+  },
+  "baseURL": "http://127.0.0.1:{port}",
+  "track": [
+    {
+      "name": "note_posts",
+      "method": "POST",
+      "url": "**/api/notes"
+    }
+  ],
+  "observe": {
+    "storage": [
+      "draft",
+      "queue"
+    ],
+    "server": "/api/notes"
+  },
+  "steps": [
+    {
+      "goto": "/",
+      "note": "Load online so the service worker caches the app"
+    },
+    {
+      "waitFor": {
+        "js": "navigator.serviceWorker.controller !== null"
+      }
+    },
+    {
+      "network": "offline"
+    },
+    {
+      "fill": "#draft",
+      "value": "Comprar fita-cola"
+    },
+    {
+      "reload": true,
+      "note": "The page must reload from cache without a network"
+    },
+    {
+      "expect": {
+        "value": "#draft",
+        "equals": "Comprar fita-cola"
+      },
+      "note": "The draft survives the reload"
+    },
+    {
+      "click": "#save"
+    },
+    {
+      "expect": {
+        "text": "#status",
+        "equals": "1 por enviar"
+      }
+    },
+    {
+      "network": "lose-responses",
+      "url": "**/api/notes",
+      "note": "The server stores each note but its reply never arrives"
+    },
+    {
+      "expect": {
+        "server": "/api/notes",
+        "length": 1
+      },
+      "timeoutMs": 5000
+    },
+    {
+      "wait": 2500,
+      "note": "Let the app retry a few times while replies are still lost"
+    },
+    {
+      "expect": {
+        "text": "#status",
+        "equals": "1 por enviar"
+      },
+      "note": "The app does not know the note was stored"
+    },
+    {
+      "expect": {
+        "server": "/api/notes",
+        "length": 1
+      },
+      "timeoutMs": 0,
+      "note": "Retries must not create duplicates"
+    },
+    {
+      "network": "online"
+    },
+    {
+      "expect": {
+        "text": "#status",
+        "equals": "Sincronizado"
+      },
+      "timeoutMs": 5000
+    },
+    {
+      "expect": {
+        "server": "/api/notes",
+        "length": 1
+      },
+      "timeoutMs": 0,
+      "note": "Exactly one note reached the server"
+    },
+    {
+      "expect": {
+        "storage": "queue",
+        "json": true,
+        "equals": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "name": "@traceforge/offline-journey",
+  "version": "0.1.0",
+  "description": "Replay a web journey that loses and recovers the network, and check drafts, queues, and server state at every step.",
+  "type": "module",
+  "license": "MIT",
+  "repository": "github:traceforge-lab/offline-journey",
+  "bin": {"offline-journey": "bin/offline-journey.mjs"},
+  "files": ["bin", "src"],
+  "engines": {"node": ">=20"},
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "example": "node bin/offline-journey.mjs examples/notes-app/journey.json"
+  },
+  "peerDependencies": {"playwright": ">=1.40"}
+}

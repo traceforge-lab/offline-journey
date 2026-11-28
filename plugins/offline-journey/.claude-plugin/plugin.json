@@ -1,0 +1,9 @@
+{
+  "name": "offline-journey",
+  "version": "0.1.0",
+  "description": "Replay a web journey that loses and recovers the network, and check drafts, queues, and server state at every step.",
+  "author": {"name": "TraceForge Lab"},
+  "repository": "https://github.com/traceforge-lab/offline-journey",
+  "license": "MIT",
+  "keywords": ["offline", "playwright", "sync", "pwa", "qa"]
+}
