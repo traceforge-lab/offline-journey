@@ -2,6 +2,36 @@
 
 A web app can open offline and still lose a draft, store the same action twice, or hide a stuck queue once the connection comes back. OfflineJourney runs a scripted journey in Chromium, cuts and restores the network at chosen steps, and records the draft, the queue, the requests sent, and what the server actually stored after every step. Each run writes `report.json`, `report.html`, and one screenshot per step.
 
+## Results on the example
+
+![Notes stored on the server per journey step: the client with retry ids stays at 1, the client without ids climbs to 6](docs/server-notes.svg)
+
+In the browser both clients behave the same: the draft survives the offline reload and the page shows one note waiting to be sent. Only what the server stored tells them apart. When replies are lost, the client without ids creates a new note on every retry.
+
+| Client | Notes on the server at the end | Journey |
+| --- | --- | --- |
+| With retry ids | 1 | 17 of 17 steps pass |
+| Without ids | 6 (at step 13) | fails at step 13 |
+
+## How it works
+
+```mermaid
+sequenceDiagram
+    participant J as Journey file
+    participant B as Chromium (Playwright)
+    participant A as App server
+    J->>A: start with a free PORT
+    J->>B: goto, fill, reload, click
+    J->>B: network offline / server-down / lose-responses
+    B--xA: requests refused, or reply dropped after the server stored it
+    J->>B: network online
+    B->>A: app syncs its queue
+    J->>A: read server state from outside the browser
+    J-->>J: expect + snapshot (storage, request counts, server) + screenshot per step
+```
+
+Routes are installed before the browser comes back online, so the app's `online` handler cannot slip past them. Server state is read with a direct request, never through the browser being tested.
+
 ## Install
 
 Use Node.js 20 or newer and Playwright with Chromium.
@@ -78,6 +108,6 @@ The command prints a JSON summary and returns 0 when every step passes, 1 when a
 
 ## Contribute
 
-Run `npm test`. Browser tests are skipped when Playwright is not installed. Use `claude plugin validate .` to check the marketplace metadata.
+`python docs/make_charts.py` reruns the example and rebuilds the figure in `docs/`. Run `npm test`. Browser tests are skipped when Playwright is not installed. Use `claude plugin validate .` to check the marketplace metadata.
 
 MIT licensed.
